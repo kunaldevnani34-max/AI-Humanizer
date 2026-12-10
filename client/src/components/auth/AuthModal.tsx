@@ -36,9 +36,16 @@ export function AuthModal({ isOpen, onClose }: AuthModalProps) {
       setPassword("");
     } catch (err) {
       if (axios.isAxiosError(err)) {
-        const msg =
-          (err.response?.data as { error?: string } | undefined)?.error ||
-          "Authentication failed.";
+        const responseData = err.response?.data as
+          | { error?: string; message?: string }
+          | undefined;
+        const serverMessage = responseData?.error || responseData?.message;
+        const backendUrl = err.config?.baseURL || "the configured backend";
+        const msg = serverMessage
+          ? serverMessage
+          : !err.response
+            ? `Cannot reach ${backendUrl}. Start the backend server and try again.`
+            : `Authentication request failed (HTTP ${err.response.status}).`;
         setError(msg);
       } else {
         setError("An unexpected error occurred.");
