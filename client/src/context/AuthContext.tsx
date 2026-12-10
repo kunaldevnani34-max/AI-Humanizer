@@ -29,12 +29,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let active = true;
+    
+    // Check if token exists in localStorage
+    const token = localStorage.getItem("token");
+    if (!token) {
+      // No token, user is not logged in
+      setIsAuthLoading(false);
+      return;
+    }
+    
+    // Token exists, verify it with backend
     getCurrentUser()
       .then((res) => {
         if (active) setUser(res.user);
       })
       .catch(() => {
-        if (active) setUser(null);
+        if (active) {
+          setUser(null);
+          // Remove invalid token
+          localStorage.removeItem("token");
+        }
       })
       .finally(() => {
         if (active) setIsAuthLoading(false);

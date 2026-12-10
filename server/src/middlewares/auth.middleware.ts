@@ -7,15 +7,16 @@ const getJwtSecret = (): string => {
 };
 
 const extractToken = (req: Request): string | null => {
-  const cookieToken = req.cookies?.token as string | undefined;
-  if (cookieToken) return cookieToken;
-
+  // Prefer the token from the current login request. A stale cookie from an
+  // earlier session must not override a fresh Bearer token from localStorage.
   const authHeader = req.headers.authorization;
   if (authHeader && authHeader.startsWith("Bearer ")) {
-    return authHeader.slice(7).trim();
+    const bearerToken = authHeader.slice(7).trim();
+    if (bearerToken) return bearerToken;
   }
 
-  return null;
+  const cookieToken = req.cookies?.token as string | undefined;
+  return cookieToken || null;
 };
 
 export const requireAuth = (

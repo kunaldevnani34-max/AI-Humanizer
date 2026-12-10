@@ -19,7 +19,7 @@ export const register = async (
   try {
     const { user, token } = await registerUser(req.body);
     res.cookie("token", token, AUTH_COOKIE_OPTIONS);
-    res.status(201).json({ user });
+    res.status(201).json({ user, token });
   } catch (err) {
     next(err);
   }
@@ -33,7 +33,7 @@ export const login = async (
   try {
     const { user, token } = await loginUser(req.body);
     res.cookie("token", token, AUTH_COOKIE_OPTIONS);
-    res.status(200).json({ user });
+    res.status(200).json({ user, token });
   } catch (err) {
     next(err);
   }
