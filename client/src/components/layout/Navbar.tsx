@@ -1,4 +1,4 @@
-import { Feather, History, LogIn, LogOut, User as UserIcon, HelpCircle } from "lucide-react";
+import { Feather, History, LogIn, LogOut , HelpCircle } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 
 interface NavbarProps {
