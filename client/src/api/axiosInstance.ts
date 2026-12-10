@@ -29,9 +29,27 @@ axiosInstance.interceptors.request.use(
 axiosInstance.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401) {
-      localStorage.removeItem("token");
-      // User will be redirected to login by AuthContext
+    if (error.response?.status === 401 && error.config) {
+      const authorization = error.config.headers?.Authorization;
+      const sentToken =
+        typeof authorization === "string" && authorization.startsWith("Bearer ")
+          ? authorization.slice(7).trim()
+          : null;
+      const currentToken = localStorage.getItem("token");
+      const isCredentialSubmission = /\/auth\/(login|register)(?:\?|$)/.test(
+        error.config.url || ""
+      );
+
+      // An older in-flight request must not erase a newer login token. A 401
+      // from a failed login attempt also must not sign out an existing user.
+      if (
+        sentToken &&
+        sentToken === currentToken &&
+        !isCredentialSubmission
+      ) {
+        localStorage.removeItem("token");
+        window.dispatchEvent(new Event("auth:unauthorized"));
+      }
     }
     return Promise.reject(error);
   }

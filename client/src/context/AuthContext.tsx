@@ -29,33 +29,35 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let active = true;
-    
-    // Check if token exists in localStorage
     const token = localStorage.getItem("token");
     if (!token) {
-      // No token, user is not logged in
       setIsAuthLoading(false);
-      return;
+    } else {
+      getCurrentUser()
+        .then((res) => {
+          // Ignore a response for an old session if the user logged in again
+          // while the initial session check was still in flight.
+          if (active && localStorage.getItem("token") === token) {
+            setUser(res.user);
+          }
+        })
+        .catch(() => {
+          if (active && localStorage.getItem("token") === token) {
+            setUser(null);
+            localStorage.removeItem("token");
+          }
+        })
+        .finally(() => {
+          if (active) setIsAuthLoading(false);
+        });
     }
-    
-    // Token exists, verify it with backend
-    getCurrentUser()
-      .then((res) => {
-        if (active) setUser(res.user);
-      })
-      .catch(() => {
-        if (active) {
-          setUser(null);
-          // Remove invalid token
-          localStorage.removeItem("token");
-        }
-      })
-      .finally(() => {
-        if (active) setIsAuthLoading(false);
-      });
+
+    const handleUnauthorized = () => setUser(null);
+    window.addEventListener("auth:unauthorized", handleUnauthorized);
 
     return () => {
       active = false;
+      window.removeEventListener("auth:unauthorized", handleUnauthorized);
     };
   }, []);
 
@@ -70,8 +72,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const logout = async () => {
-    await logoutUser();
     setUser(null);
+    await logoutUser();
   };
 
   return (

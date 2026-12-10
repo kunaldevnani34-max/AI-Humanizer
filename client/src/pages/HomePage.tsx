@@ -120,6 +120,14 @@ export function HomePage() {
   };
 
   const handleHumanize = async () => {
+    // Check if user is logged in
+    if (!user) {
+      setError("🔒 Please log in to humanize text");
+      toast.error("Please log in first");
+      setAuthModalOpen(true);
+      return;
+    }
+
     const trimmed = inputText.trim();
     if (!trimmed) {
       setError("Please paste or enter some text first.");
@@ -232,6 +240,7 @@ export function HomePage() {
           onHumanize={handleHumanize}
           isLoading={isLoading}
           canSubmit={Boolean(inputText.trim())}
+          isLoggedIn={Boolean(user)}
         />
 
         {error && (

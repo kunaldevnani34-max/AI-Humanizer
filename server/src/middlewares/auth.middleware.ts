@@ -27,6 +27,7 @@ export const requireAuth = (
   const token = extractToken(req);
 
   if (!token) {
+    console.log('❌ requireAuth: No token found');
     res.status(401).json({ error: "Authentication required. Please sign in." });
     return;
   }
@@ -34,8 +35,10 @@ export const requireAuth = (
   try {
     const decoded = jwt.verify(token, getJwtSecret()) as AuthTokenPayload;
     req.user = decoded;
+    console.log('✅ requireAuth: Token valid for user', decoded.userId);
     next();
-  } catch {
+  } catch (err) {
+    console.log('❌ requireAuth: Token verification failed', err);
     res.status(401).json({ error: "Invalid or expired session. Please sign in again." });
   }
 };

@@ -1,4 +1,4 @@
-import { Loader2, Sparkles } from "lucide-react";
+import { Loader2, Sparkles, Lock } from "lucide-react";
 import type { Intensity, Tone } from "../../types/humanize";
 
 interface ControlsBarProps {
@@ -9,6 +9,7 @@ interface ControlsBarProps {
   onHumanize: () => void;
   isLoading: boolean;
   canSubmit: boolean;
+  isLoggedIn?: boolean;
 }
 
 const TONE_OPTIONS: { value: Tone; label: string; hint: string }[] = [
@@ -32,6 +33,7 @@ export function ControlsBar({
   onHumanize,
   isLoading,
   canSubmit,
+  isLoggedIn = false,
 }: ControlsBarProps) {
   const activeToneHint =
     TONE_OPTIONS.find((option) => option.value === tone)?.hint ?? "";
@@ -105,6 +107,11 @@ export function ControlsBar({
             <>
               <Loader2 className="h-4 w-4 animate-spin" />
               Humanizing...
+            </>
+          ) : !isLoggedIn ? (
+            <>
+              <Lock className="h-4 w-4" />
+              Login to Humanize
             </>
           ) : (
             <>
