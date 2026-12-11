@@ -1,6 +1,13 @@
 import axios from "axios";
 
-const baseURL = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
+const configuredBaseURL =
+  import.meta.env.VITE_API_URL?.trim() || "http://localhost:5000/api";
+const normalizedBaseURL = configuredBaseURL.replace(/\/+$/, "");
+const baseURL = /\/api$/i.test(normalizedBaseURL)
+  ? normalizedBaseURL
+  : `${normalizedBaseURL}/api`;
+
+console.log('🔗 API Base URL:', baseURL); // Debug log to see what URL is being used
 
 export const axiosInstance = axios.create({
   baseURL,

@@ -44,7 +44,7 @@ export function AuthModal({ isOpen, onClose }: AuthModalProps) {
         const msg = serverMessage
           ? serverMessage
           : !err.response
-            ? `Cannot reach ${backendUrl}. Start the backend server and try again.`
+            ? `Could not connect to ${backendUrl}. Check that the URL ends in /api, the backend is live, and Render's CLIENT_URL matches this site's origin.`
             : `Authentication request failed (HTTP ${err.response.status}).`;
         setError(msg);
       } else {
