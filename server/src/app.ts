@@ -18,8 +18,11 @@ const app = express();
 app.use(helmet());
 
 // CORS configuration
-const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:5173")
-  .split(",")
+const allowedOrigins = [
+  "http://localhost:5173",
+  "https://ai-humanizer-ten-lake.vercel.app",
+  ...(process.env.CLIENT_URL || "").split(","),
+]
   .map((origin) => origin.trim().replace(/\/+$/, ""))
   .filter(Boolean);
 
