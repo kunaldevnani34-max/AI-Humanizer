@@ -91,7 +91,7 @@ const AI_PHRASE_PATTERNS: Array<{ label: string; regex: RegExp }> = [
 ];
 
 const PARTICIPIAL_TAIL_REGEX =
-  /,\s+(?:ensuring|highlighting|underscoring|demonstrating|fostering|enabling|creating|making|allowing|giving|shifting|boosting|helping|improving|reducing|increasing|offering|providing|bringing|leaving|turning|forcing|preventing|stopping|cutting|slowing|supporting|maintaining|protecting|absorbing|releasing|producing|causing|affecting|shaping|guiding|driving|holding|binding|supplying|leading\s+to|resulting\s+in|thereby\s+\w+)\b/gi;
+  /,\s+(?:ensuring|highlighting|underscoring|demonstrating|fostering|enabling|creating|making|allowing|giving|shifting|boosting|helping|improving|reducing|increasing|offering|providing|bringing|leaving|turning|forcing|preventing|stopping|cutting|slowing|supporting|maintaining|protecting|absorbing|releasing|producing|causing|affecting|shaping|guiding|driving|holding|binding|supplying|fighting|clearing|keeping|pulling|anchoring|leading\s+to|resulting\s+in|thereby\s+\w+|[a-z]{3,}ing\s+(?:the|a|an|that|to|in|on|out|up|down|off|away|more|less|local|global|their|its|us|people))\b/gi;
 
 const SYMMETRIC_TEMPLATE_PATTERNS: Array<{ label: string; regex: RegExp }> = [
   { label: "not only ... but also", regex: /\bnot\s+only\b[\s\S]{1,80}\bbut\s+also\b/gi },
