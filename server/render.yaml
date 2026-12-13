@@ -4,7 +4,7 @@ services:
     env: node
     region: oregon
     plan: free
-    buildCommand: npm install && npx prisma generate && npx prisma migrate deploy && npm run build
+    buildCommand: npm install && npx prisma generate && npm run build
     startCommand: npm start
     healthCheckPath: /api/health
     envVars:
@@ -21,4 +21,6 @@ services:
       - key: GEMINI_MODEL
         value: gemini-1.5-flash
       - key: CLIENT_URL
-        sync: false
+        value: https://ai-humanizer-ten-lake.vercel.app
+      - key: SUPABASE_POOLER_HOST
+        value: aws-1-ap-northeast-1.pooler.supabase.com

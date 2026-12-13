@@ -18,10 +18,9 @@ const start = async (): Promise<void> => {
     console.log("Connected to PostgreSQL");
   } catch (error) {
     console.error(
-      "Database is unavailable. Check DATABASE_URL in server/.env and ensure PostgreSQL is running."
+      "Database is unavailable. Check DATABASE_URL and ensure the IPv4 Supabase pooler is reachable."
     );
     console.error(error instanceof Error ? error.message : error);
-    process.exit(1);
   }
 
   app.listen(PORT, () => {

@@ -12,6 +12,34 @@ const withSsl = (url: string): string => {
   return `${url}${url.includes("?") ? "&" : "?"}sslmode=require`;
 };
 
+/**
+ * Render and most PaaS hosts are IPv4-only. Supabase direct hosts
+ * (`db.<ref>.supabase.co`) are IPv6-only on the free plan, which surfaces as
+ * Prisma P1001 / "Database is unavailable". Rewrite those URLs to the
+ * IPv4 session pooler so the same DATABASE_URL works locally and in production.
+ */
+const toReachableDatabaseUrl = (raw: string): string => {
+  const trimmed = raw.trim();
+  const alreadyPooled = /pooler\.supabase\.com/i.test(trimmed);
+  const direct = trimmed.match(
+    /^postgres(?:ql)?:\/\/postgres:([^@]+)@db\.([a-z0-9]+)\.supabase\.co:5432\/([^?]*)(\?.*)?$/i
+  );
+
+  if (!alreadyPooled && direct) {
+    const password = direct[1];
+    const projectRef = direct[2];
+    const database = direct[3] || "postgres";
+    const poolerHost =
+      process.env.SUPABASE_POOLER_HOST?.trim() ||
+      "aws-1-ap-northeast-1.pooler.supabase.com";
+    return withSsl(
+      `postgresql://postgres.${projectRef}:${password}@${poolerHost}:5432/${database}`
+    );
+  }
+
+  return withSsl(trimmed);
+};
+
 const databaseUrl = process.env.DATABASE_URL?.trim();
 
 if (!databaseUrl) {
@@ -20,12 +48,14 @@ if (!databaseUrl) {
   );
 }
 
+const prismaUrl = toReachableDatabaseUrl(databaseUrl);
+
 export const prisma =
   globalForPrisma.prisma ??
   new PrismaClient({
     datasources: {
       db: {
-        url: withSsl(databaseUrl),
+        url: prismaUrl,
       },
     },
     log: process.env.NODE_ENV === "development" ? ["warn", "error"] : ["error"],
