@@ -25,11 +25,18 @@ export const errorHandler = (
   }
 
   // Handle Prisma connection errors cleanly if PostgreSQL isn't started yet
+  const prismaCode =
+    err && typeof err === "object" && "code" in err
+      ? String((err as { code?: unknown }).code)
+      : "";
   if (
     err instanceof Error &&
     (err.name === "PrismaClientInitializationError" ||
-      err.message.includes("Can't reach database server"))
+      ["P1000", "P1001", "P1002", "P1017"].includes(prismaCode) ||
+      err.message.includes("Can't reach database server") ||
+      err.message.includes("DATABASE_URL"))
   ) {
+    console.error("Database error:", err.message);
     res.status(503).json({
       error: "Database is unavailable. Check DATABASE_URL in server/.env and ensure PostgreSQL is running.",
     });
