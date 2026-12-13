@@ -11,7 +11,7 @@ console.log('🔗 API Base URL:', baseURL); // Debug log to see what URL is bein
 
 export const axiosInstance = axios.create({
   baseURL,
-  timeout: 30000,
+  timeout: 60000,
   headers: {
     "Content-Type": "application/json",
   },
