@@ -10,6 +10,8 @@ export interface AiSignalReport {
   participialTails: string[];
   repeatedOpeners: string[];
   symmetricTemplates: string[];
+  stackedListsCount: number;
+  textbookPatterns: string[];
   emDashCount: number;
   uncontractedCount: number;
   structuralMirroring: boolean;
@@ -78,16 +80,31 @@ const AI_PHRASE_PATTERNS: Array<{ label: string; regex: RegExp }> = [
   { label: "unprecedented", regex: /\bunprecedented\b/gi },
   { label: "increasingly prevalent", regex: /\bincreasingly\s+prevalent\b/gi },
   { label: "embracing", regex: /\bembracing\b/gi },
+  { label: "countless", regex: /\bcountless\b/gi },
+  { label: "sustenance", regex: /\bsustenance\b/gi },
+  { label: "combat", regex: /\bcombat(?:s|ed|ing)?\b/gi },
+  { label: "actively", regex: /\bactively\s+(?:fight|support|help|work|engage|promote)\b/gi },
+  { label: "living beings", regex: /\bliving\s+beings\b/gi },
+  { label: "whereas", regex: /,\s+whereas\b/gi },
+  { label: "mitigate", regex: /\bmitigat(?:e|es|ed|ing)\b/gi },
+  { label: "every single day", regex: /\bevery\s+single\s+day\b/gi },
 ];
 
 const PARTICIPIAL_TAIL_REGEX =
-  /,\s+(?:ensuring|highlighting|underscoring|demonstrating|fostering|enabling|creating|making|allowing|giving|shifting|boosting|helping|improving|reducing|increasing|offering|providing|bringing|leaving|turning|forcing|leading\s+to|resulting\s+in|thereby\s+\w+)\b/gi;
+  /,\s+(?:ensuring|highlighting|underscoring|demonstrating|fostering|enabling|creating|making|allowing|giving|shifting|boosting|helping|improving|reducing|increasing|offering|providing|bringing|leaving|turning|forcing|preventing|stopping|cutting|slowing|supporting|maintaining|protecting|absorbing|releasing|producing|causing|affecting|shaping|guiding|driving|holding|binding|supplying|leading\s+to|resulting\s+in|thereby\s+\w+)\b/gi;
 
 const SYMMETRIC_TEMPLATE_PATTERNS: Array<{ label: string; regex: RegExp }> = [
   { label: "not only ... but also", regex: /\bnot\s+only\b[\s\S]{1,80}\bbut\s+also\b/gi },
   { label: "serves as a", regex: /\bserves\s+as\s+a\b/gi },
   { label: "when it comes to", regex: /\bwhen\s+it\s+comes\s+to\b/gi },
+  { label: "while they also", regex: /\bwhile\s+they\s+also\b/gi },
 ];
+
+const THREE_ITEM_LIST_REGEX =
+  /\b[a-z-]+(?:\s+[a-z-]+)?,\s+[a-z-]+(?:\s+[a-z-]+)?,\s+(?:and|or)\s+[a-z-]+(?:\s+[a-z-]+)?\b/gi;
+
+const TEXTBOOK_OPENER_REGEX =
+  /^(?:[A-Z][a-z]+(?:\s+[a-z]+){0,2}\s+(?:are|is)\s+(?:[a-z]+,\s*)*[a-z]+\s+(?:that|which|[a-z]+ing)\b|(?:Through|By|With|Using|During|Without)\s+[a-z]+(?:\s+[a-z]+){0,3},)/;
 
 const UNCONTRACTED_PAIR_REGEX =
   /\b(?<!what |where |when |how |who |which |why |whether )(it is|do not|cannot|will not|is not|are not|does not|did not|was not|were not|have not|has not|would not|could not|should not|they are|we are|you are|that is|there is)\b(?![.,;!?]|$)/gi;
@@ -141,7 +158,8 @@ function computeNgramOverlap(a: string, b: string, n = 3): number {
 }
 
 /**
- * Analyzes candidate output for statistical and lexical signals that AI detectors flag.
+ * Analyzes candidate output for statistical, lexical, and structural signals
+ * targeted by neural AI detectors such as GPTZero.
  */
 export function analyzeAiSignals(
   text: string,
@@ -185,6 +203,16 @@ export function analyzeAiSignals(
     }
     tpl.regex.lastIndex = 0;
   }
+
+  const textbookPatterns: string[] = [];
+  for (const sentence of sentences) {
+    if (TEXTBOOK_OPENER_REGEX.test(sentence)) {
+      textbookPatterns.push(`textbook opener: "${sentence.split(/\s+/).slice(0, 5).join(" ")}..."`);
+    }
+  }
+
+  const stackedLists = text.match(THREE_ITEM_LIST_REGEX) || [];
+  const stackedListsCount = stackedLists.length;
 
   const openers = sentences.map((s) => {
     const first = s.replace(/^["'“(]+/, "").split(/\s+/)[0] || "";
@@ -236,6 +264,22 @@ export function analyzeAiSignals(
     issues.push(`Remove AI-flagged wording: ${aiPhraseHits.join(", ")}`);
   }
 
+  if (textbookPatterns.length > 0) {
+    riskScore += Math.min(30, textbookPatterns.length * 16);
+    issues.push(
+      `Drop textbook/encyclopedic sentence openings (${textbookPatterns.join("; ")}); start directly with an everyday observation or concrete verb`
+    );
+  }
+
+  if (stackedListsCount >= 2) {
+    riskScore += 18;
+    issues.push(
+      `Break up multiple parallel 3-item comma lists (${stackedLists.join(
+        " | "
+      )})—split items into natural pairs or weave them across separate sentences`
+    );
+  }
+
   if (participialTails.length > 0) {
     riskScore += Math.min(25, participialTails.length * 12);
     issues.push(
@@ -244,7 +288,7 @@ export function analyzeAiSignals(
   }
 
   if (symmetricTemplates.length > 0) {
-    riskScore += symmetricTemplates.length * 10;
+    riskScore += symmetricTemplates.length * 12;
     issues.push(`Replace templated phrasing: ${symmetricTemplates.join(", ")}`);
   }
 
@@ -316,6 +360,8 @@ export function analyzeAiSignals(
     participialTails,
     repeatedOpeners,
     symmetricTemplates,
+    stackedListsCount,
+    textbookPatterns,
     emDashCount,
     uncontractedCount,
     structuralMirroring,
@@ -435,13 +481,32 @@ const DETERMINISTIC_BUZZWORD_FALLBACKS: Array<{
           ? "Using"
           : "using",
   },
+  {
+    regex: /,\s+whereas\b/gi,
+    replace: () => ", while",
+  },
+  {
+    regex: /\bstreamlines\b/gi,
+    replace: (m) => (m[0] === "S" ? "Simplifies" : "simplifies"),
+  },
+  {
+    regex: /\bstreamline\b/gi,
+    replace: (m) => (m[0] === "S" ? "Simplify" : "simplify"),
+  },
+  {
+    regex: /\bsustenance\b/gi,
+    replace: (m) => (m[0] === "S" ? "Food" : "food"),
+  },
+  {
+    regex: /\bcountless\b/gi,
+    replace: (m) => (m[0] === "C" ? "Many" : "many"),
+  },
 ];
 
 function applyOutsideQuotes(
   text: string,
   transform: (segment: string) => string
 ): string {
-  // Split on double-quoted substrings so verbatim quotations stay untouched.
   const parts = text.split(/("[^"\n]*"|“[^”\n]*”)/g);
   return parts
     .map((part, idx) => (idx % 2 === 1 ? part : transform(part)))
@@ -459,16 +524,14 @@ export function postProcessHumanizedText(
 ): string {
   let text = rawText.trim();
 
-  // Strip wrapper tags or common LLM prefaces if any leaked through
   text = text
-    .replace(/<\/?(?:source_text|draft|rewritten_text|output)>/gi, "")
+    .replace(/<\/?(?:source_text|fact_sheet|draft|rewritten_text|output)>/gi, "")
     .replace(
       /^(?:here(?:'s| is)\s+(?:the\s+)?(?:rewritten|humanized|revised|edited)\s+(?:text|version)\s*:\s*)/i,
       ""
     )
     .trim();
 
-  // Remove wrapping quotes if the entire output was enclosed in quotes
   if (
     (text.startsWith('"') && text.endsWith('"') && text.indexOf('"', 1) === text.length - 1) ||
     (text.startsWith("```") && text.endsWith("```"))
@@ -476,15 +539,12 @@ export function postProcessHumanizedText(
     text = text.replace(/^```[a-z]*\n?/i, "").replace(/```$/, "").replace(/^"|"$/g, "").trim();
   }
 
-  // Normalize excessive em-dashes: allow at most 1 em-dash in the entire response,
-  // converting any extras to natural commas.
   let emDashSeen = 0;
   text = text.replace(/\s*—\s*/g, () => {
     emDashSeen += 1;
     return emDashSeen <= 1 && intensity === 1 ? " — " : ", ";
   });
 
-  // Apply safe deterministic fallbacks outside quotes for stubborn AI markers
   text = applyOutsideQuotes(text, (segment) => {
     let updated = segment;
     for (const rule of DETERMINISTIC_BUZZWORD_FALLBACKS) {
@@ -500,7 +560,6 @@ export function postProcessHumanizedText(
     return updated;
   });
 
-  // Clean up accidental double spaces or space-before-punctuation while keeping paragraph breaks
   text = text
     .replace(/[ \t]+([.,!?;:])/g, "$1")
     .replace(/[ \t]{2,}/g, " ")
