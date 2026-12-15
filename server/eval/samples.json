@@ -1,0 +1,122 @@
+[
+  {
+    "id": "sample-01",
+    "tone": "conversational",
+    "intensity": 1,
+    "text": "A neighborhood library gives people a quiet place to read, study, and use the internet. It also lends books and runs free events for children and adults."
+  },
+  {
+    "id": "sample-02",
+    "tone": "formal",
+    "intensity": 2,
+    "text": "The city will replace two aging water pumps this summer. The project is expected to reduce service interruptions, although residents on the north side may notice brief outages during installation."
+  },
+  {
+    "id": "sample-03",
+    "tone": "academic",
+    "intensity": 2,
+    "text": "In the survey, 64 percent of respondents reported using public transit at least once a week. The sample included 420 adults from three districts, so the results may not represent the entire region."
+  },
+  {
+    "id": "sample-04",
+    "tone": "casual",
+    "intensity": 3,
+    "text": "I started keeping a small notebook beside my desk because I kept forgetting useful ideas. Writing them down takes a few seconds, and I can sort through the notes later."
+  },
+  {
+    "id": "sample-05",
+    "tone": "formal",
+    "intensity": 1,
+    "text": "The museum will close its west entrance on Monday for repairs. Visitors can use the main entrance on Pine Street, which will remain open from 9 a.m. to 5 p.m."
+  },
+  {
+    "id": "sample-06",
+    "tone": "academic",
+    "intensity": 3,
+    "text": "The experiment compared plant growth under three light conditions. Plants exposed to eight hours of light grew taller on average, but the study did not measure differences in fruit production."
+  },
+  {
+    "id": "sample-07",
+    "tone": "conversational",
+    "intensity": 2,
+    "text": "Cooking at home can make it easier to track ingredients and portion sizes. It does require planning, and a busy week can make that harder than it sounds."
+  },
+  {
+    "id": "sample-08",
+    "tone": "casual",
+    "intensity": 1,
+    "text": "The bus was late again this morning, so I took the train instead. It was crowded, but I still got to work before my first meeting."
+  },
+  {
+    "id": "sample-09",
+    "tone": "formal",
+    "intensity": 3,
+    "text": "Applications must be submitted by 5 p.m. on 30 September. Incomplete applications will not be reviewed, and supporting documents must be uploaded as PDF files."
+  },
+  {
+    "id": "sample-10",
+    "tone": "academic",
+    "intensity": 1,
+    "text": "Coastal wetlands can reduce wave energy before it reaches nearby buildings. Their effect depends on factors such as vegetation, water depth, and the shape of the shoreline."
+  },
+  {
+    "id": "sample-11",
+    "tone": "conversational",
+    "intensity": 3,
+    "text": "A shared calendar helps our team see deadlines and avoid scheduling meetings at the same time. It works best when everyone updates it, which is easy to forget during a hectic week."
+  },
+  {
+    "id": "sample-12",
+    "tone": "formal",
+    "intensity": 2,
+    "text": "The report uses data collected between January and June 2025. Because the collection period excludes the second half of the year, seasonal changes may not appear in the findings."
+  },
+  {
+    "id": "sample-13",
+    "tone": "casual",
+    "intensity": 2,
+    "text": "My old laptop still works, but its battery barely lasts an hour. I use it plugged in at home and bring a charger whenever I take it to class."
+  },
+  {
+    "id": "sample-14",
+    "tone": "academic",
+    "intensity": 3,
+    "text": "Researchers measured soil moisture at six sites after rainfall. The upper slopes dried sooner than the valley floor, though the team noted that soil composition also varied between locations."
+  },
+  {
+    "id": "sample-15",
+    "tone": "formal",
+    "intensity": 1,
+    "text": "Customers may return unopened items within 30 days of purchase. A receipt or order confirmation is required, and refunds will be issued to the original payment method."
+  },
+  {
+    "id": "sample-16",
+    "tone": "conversational",
+    "intensity": 2,
+    "text": "Taking a short walk after lunch can break up a long stretch of desk work. Even ten minutes outside gives me a chance to reset before the afternoon."
+  },
+  {
+    "id": "sample-17",
+    "tone": "academic",
+    "intensity": 1,
+    "text": "The archive contains letters, maps, and photographs from the early twentieth century. Some documents are fragile, so researchers must request them at least two business days in advance."
+  },
+  {
+    "id": "sample-18",
+    "tone": "casual",
+    "intensity": 3,
+    "text": "We moved the community garden to an empty lot near the school. There is more sunlight there, and volunteers can reach it easily, but the group still needs to install a water line."
+  },
+  {
+    "id": "sample-19",
+    "tone": "formal",
+    "intensity": 2,
+    "text": "The software update adds offline access to saved documents. Changes made without an internet connection will sync after the device reconnects, provided the user remains signed in."
+  },
+  {
+    "id": "sample-20",
+    "tone": "conversational",
+    "intensity": 1,
+    "text": "A good desk lamp makes evening reading much easier. I chose one with an adjustable arm so I can point the light at a book or move it away from my screen."
+  }
+]
