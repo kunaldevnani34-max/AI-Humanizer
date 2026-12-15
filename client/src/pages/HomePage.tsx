@@ -274,6 +274,10 @@ export function HomePage() {
             isLoading={isLoading}
           />
         </div>
+
+        <p className="text-center text-xs leading-relaxed text-zinc-500">
+          Review generated text before using it, and follow your institution's or employer's policies for AI-assisted work.
+        </p>
       </main>
 
       <Footer />
