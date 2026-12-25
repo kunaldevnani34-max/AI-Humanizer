@@ -5,7 +5,7 @@ export function Footer() {
 
   return (
     <footer className="border-t border-stone-200 bg-white">
-      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
           {/* About Section */}
           <div>
@@ -13,9 +13,9 @@ export function Footer() {
               About
             </h3>
             <p className="text-sm leading-relaxed text-zinc-600">
-              AI Text Humanizer transforms robotic AI-generated content into
-              natural, human-like writing. Perfect for content creators,
-              students, and professionals.
+              AI Text Humanizer transforms stiff AI-generated drafts into clear,
+              natural prose using structural reordering, persona rewriting, and
+              meaning verification.
             </p>
           </div>
 
@@ -26,34 +26,27 @@ export function Footer() {
             </h3>
             <ul className="space-y-2 text-sm text-zinc-600">
               <li>
-                <a
-                  href="#features"
-                  className="transition-colors hover:text-indigo-600"
-                >
-                  Features
+                <a href="#studio" className="transition-colors hover:text-indigo-600">
+                  Humanizer Studio
                 </a>
               </li>
               <li>
-                <a
-                  href="#how-it-works"
-                  className="transition-colors hover:text-indigo-600"
-                >
+                <a href="#how-it-works" className="transition-colors hover:text-indigo-600">
                   How It Works
                 </a>
               </li>
               <li>
-                <a
-                  href="#pricing"
-                  className="transition-colors hover:text-indigo-600"
-                >
-                  Pricing
+                <a href="#features" className="transition-colors hover:text-indigo-600">
+                  Features
                 </a>
               </li>
               <li>
-                <a
-                  href="#faq"
-                  className="transition-colors hover:text-indigo-600"
-                >
+                <a href="#use-cases" className="transition-colors hover:text-indigo-600">
+                  Use Cases
+                </a>
+              </li>
+              <li>
+                <a href="#faq" className="transition-colors hover:text-indigo-600">
                   FAQ
                 </a>
               </li>
@@ -73,6 +66,7 @@ export function Footer() {
                 href="mailto:kunaldevnani34@gmail.com"
                 className="rounded-lg p-2 text-zinc-600 transition-colors hover:bg-stone-100 hover:text-indigo-600"
                 title="Email: kunaldevnani34@gmail.com"
+                aria-label="Email Kunal Devnani"
               >
                 <Mail className="h-5 w-5" />
               </a>
@@ -82,6 +76,7 @@ export function Footer() {
                 rel="noopener noreferrer"
                 className="rounded-lg p-2 text-zinc-600 transition-colors hover:bg-stone-100 hover:text-indigo-600"
                 title="LinkedIn Profile"
+                aria-label="LinkedIn Profile"
               >
                 <Linkedin className="h-5 w-5" />
               </a>

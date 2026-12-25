@@ -2,6 +2,7 @@ import "dotenv/config";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { humanizeWithGemini } from "../services/ai.service";
+import { analyzeAiSignals } from "../services/postprocess.service";
 import type { Intensity, Tone } from "../types/humanize.types";
 
 interface EvalSample {
@@ -19,7 +20,11 @@ interface EvalResult {
   inputWords: number;
   outputWords: number;
   averageSentenceWords: number;
+  sentenceLengthStdDev: number;
+  bannedWordCount: number;
+  typeTokenRatio: number;
   fleschReadingEase: number;
+  gptZeroAiProb: string;
   meaningCheck: string;
   error: string;
 }
@@ -34,9 +39,17 @@ function countSyllables(word: string): number {
   return Math.max(1, groups?.length ?? 0);
 }
 
-function measure(text: string): Pick<
+function measure(
+  text: string,
+  tone: Tone
+): Pick<
   EvalResult,
-  "outputWords" | "averageSentenceWords" | "fleschReadingEase"
+  | "outputWords"
+  | "averageSentenceWords"
+  | "sentenceLengthStdDev"
+  | "bannedWordCount"
+  | "typeTokenRatio"
+  | "fleschReadingEase"
 > {
   const words = tokenize(text);
   const sentences = text.match(/[^.!?]+[.!?]+|[^.!?]+$/g)?.filter((part) => part.trim()) ?? [];
@@ -44,12 +57,44 @@ function measure(text: string): Pick<
   const wordCount = Math.max(1, words.length);
   const syllables = words.reduce((sum, word) => sum + countSyllables(word), 0);
   const flesch = 206.835 - 1.015 * (wordCount / sentenceCount) - 84.6 * (syllables / wordCount);
+  const signals = analyzeAiSignals(text, tone);
 
   return {
     outputWords: words.length,
     averageSentenceWords: Number((words.length / sentenceCount).toFixed(2)),
+    sentenceLengthStdDev: signals.sentenceLengthStdDev,
+    bannedWordCount: signals.bannedWordCount,
+    typeTokenRatio: signals.typeTokenRatio,
     fleschReadingEase: Number(flesch.toFixed(1)),
   };
+}
+
+/**
+ * Optional external detector hook (e.g. GPTZero). Set GPTZERO_API_KEY in
+ * server/.env to score outputs automatically; skips gracefully when unset.
+ */
+async function checkExternalDetector(text: string): Promise<string> {
+  const apiKey = process.env.GPTZERO_API_KEY?.trim();
+  if (!apiKey) return "skipped";
+
+  try {
+    const response = await fetch("https://api.gptzero.me/v2/predict/text", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-api-key": apiKey,
+      },
+      body: JSON.stringify({ document: text }),
+    });
+    if (!response.ok) return `err:${response.status}`;
+    const data = (await response.json()) as {
+      documents?: Array<{ completely_generated_prob?: number }>;
+    };
+    const prob = data.documents?.[0]?.completely_generated_prob;
+    return typeof prob === "number" ? `${(prob * 100).toFixed(1)}%` : "n/a";
+  } catch {
+    return "err";
+  }
 }
 
 function escapeCsv(value: string | number): string {
@@ -76,14 +121,17 @@ async function main(): Promise<void> {
         text: sample.text,
         tone: sample.tone,
         intensity: sample.intensity,
+        seed: 42,
       });
+      const gptZeroAiProb = await checkExternalDetector(output);
       results.push({
         runId,
         id: sample.id,
         tone: sample.tone,
         intensity: sample.intensity,
         inputWords: tokenize(sample.text).length,
-        ...measure(output),
+        ...measure(output, sample.tone),
+        gptZeroAiProb,
         meaningCheck: "passed",
         error: "",
       });
@@ -96,7 +144,11 @@ async function main(): Promise<void> {
         inputWords: tokenize(sample.text).length,
         outputWords: 0,
         averageSentenceWords: 0,
+        sentenceLengthStdDev: 0,
+        bannedWordCount: 0,
+        typeTokenRatio: 0,
         fleschReadingEase: 0,
+        gptZeroAiProb: "skipped",
         meaningCheck: "failed",
         error: error instanceof Error ? error.message : "Unknown error",
       });
@@ -113,7 +165,11 @@ async function main(): Promise<void> {
     "inputWords",
     "outputWords",
     "averageSentenceWords",
+    "sentenceLengthStdDev",
+    "bannedWordCount",
+    "typeTokenRatio",
     "fleschReadingEase",
+    "gptZeroAiProb",
     "meaningCheck",
     "error",
   ];
@@ -131,11 +187,14 @@ async function main(): Promise<void> {
   await writeFile(csvPath, previousCsv + csv, "utf8");
 
   console.table(
-    results.map(({ id, meaningCheck, averageSentenceWords, fleschReadingEase, error }) => ({
+    results.map(({ id, meaningCheck, averageSentenceWords, sentenceLengthStdDev, bannedWordCount, typeTokenRatio, gptZeroAiProb, error }) => ({
       id,
       meaning: meaningCheck,
-      avgSentenceWords: averageSentenceWords,
-      fleschEase: fleschReadingEase,
+      avgWords: averageSentenceWords,
+      stdDev: sentenceLengthStdDev,
+      banned: bannedWordCount,
+      ttr: typeTokenRatio,
+      gptZero: gptZeroAiProb,
       error: error ? "yes" : "",
     }))
   );
@@ -149,8 +208,11 @@ async function main(): Promise<void> {
       runId,
       samples: results.length,
       meaningChecksPassed: successful.length,
-      averageSentenceWords: average((result) => result.averageSentenceWords),
-      averageFleschEase: average((result) => result.fleschReadingEase),
+      avgSentenceWords: average((result) => result.averageSentenceWords),
+      avgStdDev: average((result) => result.sentenceLengthStdDev),
+      avgBannedWords: average((result) => result.bannedWordCount),
+      avgTtr: average((result) => result.typeTokenRatio),
+      avgFleschEase: average((result) => result.fleschReadingEase),
     },
   ]);
   console.log("Wrote per-sample quality results to eval/results.csv");

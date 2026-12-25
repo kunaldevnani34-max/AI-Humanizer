@@ -1,6 +1,6 @@
 import axios from "axios";
 import { AlertCircle } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import { deleteHistoryItem, fetchHistory } from "../api/historyApi";
 import { checkHealth, humanizeText } from "../api/humanizeApi";
@@ -9,9 +9,11 @@ import { ControlsBar } from "../components/editor/ControlsBar";
 import { InputPanel } from "../components/editor/InputPanel";
 import { OutputPanel } from "../components/editor/OutputPanel";
 import { HistoryDrawer } from "../components/history/HistoryDrawer";
-import { Navbar } from "../components/layout/Navbar";
+import { HeroSection } from "../components/landing/HeroSection";
+import { LandingSections } from "../components/landing/LandingSections";
 import { Footer } from "../components/layout/Footer";
 import { KeyboardShortcuts } from "../components/layout/KeyboardShortcuts";
+import { Navbar } from "../components/layout/Navbar";
 import { ScrollToTop } from "../components/layout/ScrollToTop";
 import { useAuth } from "../context/AuthContext";
 import type {
@@ -26,6 +28,7 @@ const SAMPLE_AI_TEXT =
 
 export function HomePage() {
   const { user } = useAuth();
+  const studioRef = useRef<HTMLElement | null>(null);
 
   const [inputText, setInputText] = useState("");
   const [tone, setTone] = useState<Tone>("conversational");
@@ -41,6 +44,17 @@ export function HomePage() {
   const [historyItems, setHistoryItems] = useState<HistoryItem[]>([]);
   const [historyLoading, setHistoryLoading] = useState(false);
   const [historyError, setHistoryError] = useState<string | null>(null);
+
+  const scrollToStudio = useCallback(() => {
+    studioRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, []);
+
+  const handleTrySampleFromHero = useCallback(() => {
+    setInputText(SAMPLE_AI_TEXT);
+    setError(null);
+    studioRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    toast.success("Sample AI text loaded into studio");
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -120,10 +134,9 @@ export function HomePage() {
   };
 
   const handleHumanize = async () => {
-    // Check if user is logged in
     if (!user) {
-      setError("🔒 Please log in to humanize text");
-      toast.error("Please log in first");
+      setError("Please sign in to humanize text.");
+      toast.error("Please sign in first");
       setAuthModalOpen(true);
       return;
     }
@@ -157,21 +170,21 @@ export function HomePage() {
         const errorData = err.response?.data as { error?: string } | undefined;
         let message = errorData?.error || "An error occurred";
 
-        // Specific error handling based on status code
         if (status === 429) {
-          message = "⏱️ Rate limit reached. Please wait a moment and try again.";
+          message = "Rate limit reached. Please wait a moment and try again.";
           toast.error(message, { duration: 4000 });
         } else if (status === 400) {
-          message = "❌ Validation failed: " + (errorData?.error || "Invalid input");
+          message = "Validation failed: " + (errorData?.error || "Invalid input");
           toast.error(message);
         } else if (status === 401) {
-          message = "🔒 Please log in to continue";
+          message = "Please sign in to continue.";
           toast.error(message);
         } else if (status === 500) {
-          message = "⚠️ Server error. Please try again later.";
+          message = "Server error. Please try again later.";
           toast.error(message);
         } else if (!err.response) {
-          message = "Could not reach the backend server. Make sure `server` is running on port 5000.";
+          message =
+            "Could not reach the backend server. Make sure the backend is running and reachable.";
           setApiOnline(false);
           toast.error("Backend server offline");
         } else {
@@ -203,6 +216,7 @@ export function HomePage() {
       historyId: item.id,
     });
     setHistoryOpen(false);
+    scrollToStudio();
     toast.success("History item loaded");
   };
 
@@ -223,7 +237,7 @@ export function HomePage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#FAFAF8] text-zinc-900">
+    <div id="top" className="flex min-h-screen flex-col bg-[#FAFAF8] text-zinc-900">
       <Navbar
         apiOnline={apiOnline}
         onOpenAuth={() => setAuthModalOpen(true)}
@@ -231,53 +245,90 @@ export function HomePage() {
         onOpenHelp={() => setHelpOpen(true)}
       />
 
-      <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-5 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-        <ControlsBar
-          tone={tone}
-          onToneChange={setTone}
-          intensity={intensity}
-          onIntensityChange={setIntensity}
-          onHumanize={handleHumanize}
-          isLoading={isLoading}
-          canSubmit={Boolean(inputText.trim())}
-          isLoggedIn={Boolean(user)}
+      <main className="flex-1">
+        <HeroSection
+          onJumpToStudio={scrollToStudio}
+          onTrySampleInStudio={handleTrySampleFromHero}
         />
 
-        {error && (
-          <div
-            role="alert"
-            className="flex items-center gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800"
-          >
-            <AlertCircle className="h-4 w-4 shrink-0 text-rose-600" />
-            <span>{error}</span>
+        {/* Interactive Humanizer Studio */}
+        <section
+          id="studio"
+          ref={studioRef}
+          aria-labelledby="studio-heading"
+          className="mx-auto flex w-full max-w-7xl flex-col gap-5 px-4 py-12 sm:px-6 sm:py-16 lg:px-8"
+        >
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <span className="text-xs font-semibold uppercase tracking-widest text-indigo-600">
+                Interactive Studio
+              </span>
+              <h2
+                id="studio-heading"
+                className="font-display mt-1 text-2xl font-bold tracking-tight text-zinc-900 sm:text-3xl"
+              >
+                Rewrite &amp; compare side by side
+              </h2>
+            </div>
+            <p className="text-xs text-zinc-500">
+              Up to 5,000 characters per pass • Press{" "}
+              <kbd className="rounded border border-stone-300 bg-white px-1.5 py-0.5 font-mono text-[11px] text-zinc-700">
+                Ctrl+Enter
+              </kbd>{" "}
+              to run
+            </p>
           </div>
-        )}
 
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-          <InputPanel
-            value={inputText}
-            onChange={setInputText}
-            onClear={() => {
-              setInputText("");
-              setError(null);
-            }}
-            onUseSample={() => {
-              setInputText(SAMPLE_AI_TEXT);
-              setError(null);
-            }}
-            onSubmitShortcut={handleHumanize}
-          />
-
-          <OutputPanel
-            originalText={inputText}
-            result={result}
+          <ControlsBar
+            tone={tone}
+            onToneChange={setTone}
+            intensity={intensity}
+            onIntensityChange={setIntensity}
+            onHumanize={handleHumanize}
             isLoading={isLoading}
+            canSubmit={Boolean(inputText.trim())}
+            isLoggedIn={Boolean(user)}
           />
-        </div>
 
-        <p className="text-center text-xs leading-relaxed text-zinc-500">
-          Review generated text before using it, and follow your institution's or employer's policies for AI-assisted work.
-        </p>
+          {error && (
+            <div
+              role="alert"
+              className="flex items-center gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800"
+            >
+              <AlertCircle className="h-4 w-4 shrink-0 text-rose-600" />
+              <span>{error}</span>
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+            <InputPanel
+              value={inputText}
+              onChange={setInputText}
+              onClear={() => {
+                setInputText("");
+                setError(null);
+              }}
+              onUseSample={() => {
+                setInputText(SAMPLE_AI_TEXT);
+                setError(null);
+              }}
+              onSubmitShortcut={handleHumanize}
+            />
+
+            <OutputPanel
+              originalText={inputText}
+              result={result}
+              isLoading={isLoading}
+            />
+          </div>
+
+          <p className="text-center text-xs leading-relaxed text-zinc-500">
+            Review generated text before using it, and follow your institution&apos;s or
+            employer&apos;s policies for AI-assisted work.
+          </p>
+        </section>
+
+        <LandingSections onJumpToStudio={scrollToStudio} />
       </main>
 
       <Footer />
