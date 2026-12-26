@@ -42,6 +42,130 @@
   background-size: 40px 40px;
 }
 
+.dark {
+  color-scheme: dark;
+}
+
+.dark body {
+  background-color: #111113;
+  color: #e4e4e7;
+}
+
+.dark :is([class~="bg-white"], [class~="bg-[#FAFAF8]"], [class~="bg-[#F4F3EE]"]) {
+  background-color: #18181b;
+}
+
+.dark [class~="bg-white/85"] {
+  background-color: rgb(24 24 27 / 0.9);
+}
+
+.dark [class~="bg-gradient-to-b"] {
+  background-image: none;
+  background-color: #111113;
+}
+
+.dark :is(
+  [class~="bg-stone-50"],
+  [class~="bg-stone-50/60"],
+  [class~="bg-stone-100"],
+  [class~="bg-stone-200"]
+) {
+  background-color: #27272a;
+}
+
+.dark :is(
+  [class~="bg-indigo-50"],
+  [class~="bg-indigo-50/50"],
+  [class~="bg-indigo-50/70"],
+  [class~="bg-indigo-50/80"],
+  [class~="bg-indigo-100"]
+) {
+  background-color: rgb(79 70 229 / 0.2);
+}
+
+.dark :is(
+  [class~="bg-rose-50"],
+  [class~="bg-rose-50/50"],
+  [class~="bg-rose-100"],
+  [class~="bg-red-100"],
+  [class~="bg-emerald-50"],
+  [class~="bg-emerald-50/50"],
+  [class~="bg-emerald-100"],
+  [class~="bg-violet-50"],
+  [class~="bg-amber-50"]
+) {
+  background-color: #27272a;
+}
+
+.dark :is(
+  [class~="text-zinc-900"],
+  [class~="text-zinc-800"]
+) {
+  color: #f4f4f5;
+}
+
+.dark :is([class~="text-zinc-700"]) {
+  color: #d4d4d8;
+}
+
+.dark :is(
+  [class~="text-zinc-600"],
+  [class~="text-zinc-500"],
+  [class~="text-zinc-400"]
+) {
+  color: #a1a1aa;
+}
+
+.dark :is(
+  [class~="text-indigo-600"],
+  [class~="text-indigo-700"]
+) {
+  color: #a5b4fc;
+}
+
+.dark :is([class~="text-violet-600"]) {
+  color: #c4b5fd;
+}
+
+.dark :is(
+  [class~="text-rose-700"],
+  [class~="text-rose-800"]
+) {
+  color: #fda4af;
+}
+
+.dark :is([class~="text-red-600"]) {
+  color: #fca5a5;
+}
+
+.dark :is(
+  [class~="text-emerald-600"],
+  [class~="text-emerald-700"],
+  [class~="text-emerald-800"]
+) {
+  color: #6ee7b7;
+}
+
+.dark :is([class~="text-amber-600"]) {
+  color: #fcd34d;
+}
+
+.dark :is(
+  [class~="border-stone-100"],
+  [class~="border-stone-200"],
+  [class~="border-stone-200/80"],
+  [class~="border-stone-200/90"],
+  [class~="border-stone-300"]
+) {
+  border-color: #3f3f46;
+}
+
+.dark .bg-editorial-grid {
+  background-image:
+    linear-gradient(to right, rgb(63 63 70 / 0.45) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(63 63 70 / 0.45) 1px, transparent 1px);
+}
+
 /* TipTap editor styling */
 .tiptap {
   outline: none;

@@ -1,5 +1,7 @@
-import { Feather, HelpCircle, History, LogIn, LogOut } from "lucide-react";
+import { Feather, HelpCircle, History, LogIn, LogOut, Moon, Sun } from "lucide-react";
+import { useEffect, useState } from "react";
 import { useAuth } from "../../context/AuthContext";
+import { useTheme } from "../../context/ThemeContext";
 
 interface NavbarProps {
   apiOnline: boolean | null;
@@ -17,6 +19,29 @@ const NAV_LINKS = [
 
 export function Navbar({ apiOnline, onOpenAuth, onOpenHistory, onOpenHelp }: NavbarProps) {
   const { user, logout } = useAuth();
+  const { theme, toggleTheme } = useTheme();
+  const [activeSection, setActiveSection] = useState(NAV_LINKS[0].href);
+
+  useEffect(() => {
+    const sections = NAV_LINKS.map((link) => document.querySelector(link.href))
+      .filter((section): section is Element => section !== null);
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visibleSection = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+
+        if (visibleSection) {
+          setActiveSection(`#${visibleSection.target.id}`);
+        }
+      },
+      { rootMargin: "-15% 0px -65% 0px", threshold: [0, 0.25, 0.5, 0.75, 1] },
+    );
+
+    sections.forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
+  }, []);
 
   return (
     <header className="sticky top-0 z-30 border-b border-stone-200/80 bg-white/85 backdrop-blur-md">
@@ -35,7 +60,12 @@ export function Navbar({ apiOnline, onOpenAuth, onOpenHistory, onOpenHelp }: Nav
             <a
               key={link.href}
               href={link.href}
-              className="text-sm font-medium text-zinc-600 transition-colors hover:text-indigo-600"
+              aria-current={activeSection === link.href ? "location" : undefined}
+              className={`relative py-2 text-sm font-medium transition-colors hover:text-indigo-600 ${
+                activeSection === link.href
+                  ? "text-indigo-600 after:absolute after:inset-x-0 after:-bottom-1 after:h-0.5 after:rounded-full after:bg-indigo-600"
+                  : "text-zinc-600"
+              }`}
             >
               {link.label}
             </a>
@@ -43,6 +73,17 @@ export function Navbar({ apiOnline, onOpenAuth, onOpenHistory, onOpenHelp }: Nav
         </nav>
 
         <div className="flex items-center gap-2 sm:gap-3">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            className="rounded-lg p-2 text-zinc-600 transition-colors hover:bg-stone-100 hover:text-indigo-600"
+            title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+            aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+            aria-pressed={theme === "dark"}
+          >
+            {theme === "dark" ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
+          </button>
+
           {apiOnline !== null && (
             <div className="flex items-center gap-2 rounded-full border border-stone-200 bg-stone-50 px-2.5 py-1 text-xs">
               <span
