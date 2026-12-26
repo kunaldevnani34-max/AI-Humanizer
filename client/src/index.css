@@ -35,6 +35,237 @@
   }
 }
 
+:root:not(.dark) :is(
+  [class~="bg-white"],
+  [class~="bg-white/85"],
+  [class~="bg-[#FAFAF8]"]
+) {
+  background-color: #fffefa;
+}
+
+:root:not(.dark) [class~="bg-[#FAFAF8]"] {
+  background-color: #f7f5ef;
+}
+
+:root:not(.dark) [class~="bg-[#F4F3EE]"] {
+  background-color: #f0ede5;
+}
+
+:root:not(.dark) [class~="bg-gradient-to-b"] {
+  background-image: linear-gradient(to bottom, #fffefa, #f7f5ef);
+}
+
+:root:not(.dark) [class~="bg-gradient-to-br"] {
+  background-image: none;
+  background-color: #466b55;
+}
+
+:root:not(.dark) :is(
+  [class~="bg-stone-50"],
+  [class~="bg-stone-50/60"]
+) {
+  background-color: #f7f5ef;
+}
+
+:root:not(.dark) [class~="bg-stone-100"] {
+  background-color: #f0ede5;
+}
+
+:root:not(.dark) [class~="bg-stone-200"] {
+  background-color: #e5e0d5;
+}
+
+:root:not(.dark) :is(
+  [class~="border-stone-100"],
+  [class~="border-stone-200"],
+  [class~="border-stone-200/80"],
+  [class~="border-stone-200/90"]
+) {
+  border-color: #e5e0d5;
+}
+
+:root:not(.dark) [class~="border-stone-300"] {
+  border-color: #d5cfc2;
+}
+
+:root:not(.dark) :is(
+  [class~="text-zinc-900"],
+  [class~="text-zinc-800"]
+) {
+  color: #242822;
+}
+
+:root:not(.dark) [class~="text-zinc-700"] {
+  color: #454b43;
+}
+
+:root:not(.dark) [class~="text-zinc-600"] {
+  color: #686b61;
+}
+
+:root:not(.dark) [class~="text-zinc-500"] {
+  color: #777a70;
+}
+
+:root:not(.dark) [class~="text-zinc-400"] {
+  color: #8a8c82;
+}
+
+:root:not(.dark) :is(
+  [class~="bg-indigo-600"],
+  [class~="bg-indigo-700"],
+  [class~="bg-violet-600"],
+  [class~="bg-violet-700"]
+) {
+  background-color: #466b55;
+}
+
+:root:not(.dark) :is(
+  [class~="hover:bg-indigo-700"],
+  [class~="hover:bg-indigo-600"]
+):hover {
+  background-color: #385743;
+}
+
+:root:not(.dark) :is(
+  [class~="text-indigo-600"],
+  [class~="text-indigo-700"],
+  [class~="text-indigo-800"],
+  [class~="text-violet-600"],
+  [class~="text-violet-700"]
+) {
+  color: #466b55;
+}
+
+:root:not(.dark) :is(
+  [class~="border-indigo-100"],
+  [class~="border-indigo-200"],
+  [class~="border-indigo-200/80"],
+  [class~="border-indigo-300"]
+) {
+  border-color: #cbd9ce;
+}
+
+:root:not(.dark) :is(
+  [class~="bg-indigo-50"],
+  [class~="bg-indigo-50/50"],
+  [class~="bg-indigo-50/70"],
+  [class~="bg-indigo-50/80"],
+  [class~="bg-indigo-100"],
+  [class~="bg-violet-50"]
+) {
+  background-color: #edf3ee;
+}
+
+:root:not(.dark) :is(
+  [class~="hover:bg-indigo-50"],
+  [class~="hover:bg-indigo-50/50"]
+):hover {
+  background-color: #edf3ee;
+}
+
+:root:not(.dark) :is(
+  [class~="hover:text-indigo-600"],
+  [class~="hover:text-indigo-700"]
+):hover {
+  color: #385743;
+}
+
+:root:not(.dark) :is(
+  [class~="hover:border-indigo-200"],
+  [class~="hover:border-indigo-300"]
+):hover {
+  border-color: #9eb6a3;
+}
+
+:root:not(.dark) [class~="accent-indigo-600"] {
+  accent-color: #466b55;
+}
+
+:root:not(.dark) :is(
+  [class~="focus:ring-indigo-100"],
+  [class~="focus-within:ring-indigo-100/70"]
+):is(:focus, :focus-within) {
+  --tw-ring-color: #dce8de;
+}
+
+:root:not(.dark) :is(
+  [class~="border-amber-200"],
+  [class~="border-amber-300"]
+) {
+  border-color: #d9c47d;
+}
+
+:root:not(.dark) [class~="ring-amber-300/60"] {
+  --tw-ring-color: rgb(217 196 125 / 0.6);
+}
+
+:root:not(.dark) :is(
+  [class~="bg-emerald-50"],
+  [class~="bg-emerald-50/50"],
+  [class~="bg-emerald-100"]
+) {
+  background-color: #e5eee6;
+}
+
+:root:not(.dark) :is(
+  [class~="text-emerald-600"],
+  [class~="text-emerald-700"],
+  [class~="text-emerald-800"]
+) {
+  color: #3c6348;
+}
+
+:root:not(.dark) :is(
+  [class~="border-emerald-200"],
+  [class~="border-emerald-200/60"],
+  [class~="border-emerald-200/80"]
+) {
+  border-color: #cbd9ce;
+}
+
+:root:not(.dark) :is(
+  [class~="bg-rose-50"],
+  [class~="bg-rose-50/50"],
+  [class~="bg-rose-100"],
+  [class~="bg-red-100"]
+) {
+  background-color: #f6eae7;
+}
+
+:root:not(.dark) :is(
+  [class~="text-rose-600"],
+  [class~="text-rose-700"],
+  [class~="text-rose-800"],
+  [class~="text-red-600"]
+) {
+  color: #87534d;
+}
+
+:root:not(.dark) :is(
+  [class~="border-rose-200"],
+  [class~="border-rose-200/70"]
+) {
+  border-color: #e7d0ca;
+}
+
+:root:not(.dark) :is(
+  [class~="bg-amber-50"],
+  [class~="bg-amber-100"],
+  [class~="bg-amber-100/80"]
+) {
+  background-color: #f5edcf;
+}
+
+:root:not(.dark) :is(
+  [class~="text-amber-600"],
+  [class~="text-amber-700"],
+  [class~="text-amber-800"],
+  [class~="text-amber-900"]
+) {
+  color: #725c22;
+}
+
 .dark {
   color-scheme: dark;
 }
