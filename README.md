@@ -24,7 +24,7 @@
 ---
 ## 🚀 Live Demo
 
-- **Frontend (Vercel):https://ai-humanizer-git-main-kunal-23bb.vercel.app/
+- **Frontend (Vercel):** https://ai-humanizer-git-main-kunal-23bb.vercel.app/
 - **Backend (Render): https://ai-humanizer-2-pvcr.onrender.com
 
 ---

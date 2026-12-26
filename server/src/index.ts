@@ -1,12 +1,5 @@
 import "./config/env";
 
-// Fix for SSL certificate verification issues with corporate proxies/firewalls
-// Only disable in development - in production, proper certificates should be used
-if (process.env.NODE_ENV !== "production") {
-  process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0";
-  console.log("⚠️  SSL verification disabled for development (Gemini API fix)");
-}
-
 import app from "./app";
 import { connectDatabase } from "./config/prisma";
 

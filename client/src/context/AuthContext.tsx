@@ -2,6 +2,7 @@ import {
   createContext,
   useContext,
   useEffect,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -26,31 +27,26 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [isAuthLoading, setIsAuthLoading] = useState(true);
+  const sessionVersion = useRef(0);
 
   useEffect(() => {
     let active = true;
-    const token = localStorage.getItem("token");
-    if (!token) {
-      setIsAuthLoading(false);
-    } else {
-      getCurrentUser()
-        .then((res) => {
-          // Ignore a response for an old session if the user logged in again
-          // while the initial session check was still in flight.
-          if (active && localStorage.getItem("token") === token) {
-            setUser(res.user);
-          }
-        })
-        .catch(() => {
-          if (active && localStorage.getItem("token") === token) {
-            setUser(null);
-            localStorage.removeItem("token");
-          }
-        })
-        .finally(() => {
-          if (active) setIsAuthLoading(false);
-        });
-    }
+    const initialSessionVersion = sessionVersion.current;
+    window.localStorage.removeItem("token");
+    getCurrentUser()
+      .then((res) => {
+        if (active && sessionVersion.current === initialSessionVersion) {
+          setUser(res.user);
+        }
+      })
+      .catch(() => {
+        if (active && sessionVersion.current === initialSessionVersion) {
+          setUser(null);
+        }
+      })
+      .finally(() => {
+        if (active) setIsAuthLoading(false);
+      });
 
     const handleUnauthorized = () => setUser(null);
     window.addEventListener("auth:unauthorized", handleUnauthorized);
@@ -63,15 +59,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const login = async (payload: LoginPayload) => {
     const res = await loginUser(payload);
+    sessionVersion.current += 1;
     setUser(res.user);
   };
 
   const register = async (payload: RegisterPayload) => {
     const res = await registerUser(payload);
+    sessionVersion.current += 1;
     setUser(res.user);
   };
 
   const logout = async () => {
+    sessionVersion.current += 1;
     setUser(null);
     await logoutUser();
   };

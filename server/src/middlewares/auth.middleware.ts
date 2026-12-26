@@ -1,23 +1,10 @@
 import type { NextFunction, Request, Response } from "express";
 import jwt from "jsonwebtoken";
+import { getJwtSecret } from "../config/jwt";
 import type { AuthTokenPayload } from "../types/auth.types";
 
-const getJwtSecret = (): string => {
-  return process.env.JWT_SECRET || "dev_fallback_secret_change_me";
-};
-
-const extractToken = (req: Request): string | null => {
-  // Prefer the token from the current login request. A stale cookie from an
-  // earlier session must not override a fresh Bearer token from localStorage.
-  const authHeader = req.headers.authorization;
-  if (authHeader && authHeader.startsWith("Bearer ")) {
-    const bearerToken = authHeader.slice(7).trim();
-    if (bearerToken) return bearerToken;
-  }
-
-  const cookieToken = req.cookies?.token as string | undefined;
-  return cookieToken || null;
-};
+const extractToken = (req: Request): string | null =>
+  (req.cookies?.token as string | undefined) || null;
 
 export const requireAuth = (
   req: Request,

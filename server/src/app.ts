@@ -14,6 +14,8 @@ import apiRoutes from "./routes";
 
 const app = express();
 
+app.set("trust proxy", 1);
+
 // Security middleware
 app.use(helmet());
 
@@ -21,6 +23,7 @@ app.use(helmet());
 const allowedOrigins = [
   "http://localhost:5173",
   "https://ai-humanizer-ten-lake.vercel.app",
+  "https://ai-humanizer-git-main-kunal-23bb.vercel.app",
   ...(process.env.CLIENT_URL || "").split(","),
 ]
   .map((origin) => origin.trim().replace(/\/+$/, ""))
@@ -34,6 +37,21 @@ app.use(
     credentials: true,
   })
 );
+
+app.use("/api", (req, res, next) => {
+  if (["GET", "HEAD", "OPTIONS"].includes(req.method)) {
+    next();
+    return;
+  }
+
+  const origin = req.get("Origin");
+  if (origin && allowedOrigins.includes(origin)) {
+    next();
+    return;
+  }
+
+  res.status(403).json({ error: "Request origin is not allowed." });
+});
 
 // Body and cookie middleware
 app.use(cookieParser());

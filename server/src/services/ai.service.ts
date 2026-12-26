@@ -3,11 +3,6 @@ import { rewriteConfig } from "../config/rewrite.config";
 import { getStyleSamplesForTone } from "../prompts/styleSamples";
 import { analyzeAiSignals, postProcessHumanizedText } from "./postprocess.service";
 
-// Allow local dev scripts behind corporate/self-signed SSL proxies to reach Gemini.
-if (process.env.NODE_ENV !== "production") {
-  process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0";
-}
-
 export class AiServiceError extends Error {
   statusCode: number;
 

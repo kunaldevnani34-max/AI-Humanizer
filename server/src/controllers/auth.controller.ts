@@ -2,12 +2,13 @@ import type { CookieOptions, NextFunction, Request, Response } from "express";
 import { getUserById, loginUser, registerUser } from "../services/auth.service";
 import type { LoginInput, RegisterInput } from "../validators/auth.validator";
 
-const isProduction = process.env.NODE_ENV === "production";
+const isLocalDevelopment = process.env.NODE_ENV === "development";
 
 const AUTH_COOKIE_OPTIONS: CookieOptions = {
   httpOnly: true,
-  secure: isProduction,
-  sameSite: isProduction ? "none" : "lax",
+  secure: !isLocalDevelopment,
+  sameSite: isLocalDevelopment ? "lax" : "none",
+  ...(!isLocalDevelopment ? { partitioned: true } : {}),
   maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
 };
 
@@ -19,7 +20,7 @@ export const register = async (
   try {
     const { user, token } = await registerUser(req.body);
     res.cookie("token", token, AUTH_COOKIE_OPTIONS);
-    res.status(201).json({ user, token });
+    res.status(201).json({ user });
   } catch (err) {
     next(err);
   }
@@ -33,7 +34,7 @@ export const login = async (
   try {
     const { user, token } = await loginUser(req.body);
     res.cookie("token", token, AUTH_COOKIE_OPTIONS);
-    res.status(200).json({ user, token });
+    res.status(200).json({ user });
   } catch (err) {
     next(err);
   }
@@ -42,8 +43,9 @@ export const login = async (
 export const logout = (_req: Request, res: Response): void => {
   res.clearCookie("token", {
     httpOnly: true,
-    secure: isProduction,
-    sameSite: isProduction ? "none" : "lax",
+    secure: !isLocalDevelopment,
+    sameSite: isLocalDevelopment ? "lax" : "none",
+    ...(!isLocalDevelopment ? { partitioned: true } : {}),
   });
   res.status(200).json({ message: "Signed out successfully." });
 };
