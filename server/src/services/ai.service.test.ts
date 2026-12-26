@@ -82,3 +82,65 @@ test("a draft rejected by the meaning check is never returned after a retry fail
     }
   }
 });
+
+test("a rate-limited model immediately falls back to the next configured model", async () => {
+  const originalFetch = globalThis.fetch;
+  const originalApiKey = process.env.GEMINI_API_KEY;
+  process.env.GEMINI_API_KEY = "test-api-key";
+  const models: string[] = [];
+  let firstRequest = true;
+
+  globalThis.fetch = async (input) => {
+    const url = String(input);
+    models.push(url.match(/models\/([^:]+)/)?.[1] ?? "");
+
+    if (firstRequest) {
+      firstRequest = false;
+      return new Response(
+        JSON.stringify({ error: { message: "Quota exceeded" } }),
+        { status: 429 }
+      );
+    }
+
+    const isMeaningCheck = models.length === 4;
+    return new Response(
+      JSON.stringify({
+        candidates: [
+          {
+            content: {
+              parts: [
+                {
+                  text: isMeaningCheck
+                    ? JSON.stringify({ preserved: true, issues: [] })
+                    : "A natural rewrite that keeps all the details.",
+                },
+              ],
+            },
+          },
+        ],
+      }),
+      { status: 200 }
+    );
+  };
+
+  try {
+    const result = await humanizeWithGemini({
+      text: "The original text contains a few important details.",
+      tone: "conversational",
+      intensity: 1,
+    });
+
+    assert.equal(result, "A natural rewrite that keeps all the details.");
+    assert.deepEqual(models.slice(0, 2), [
+      "gemini-3.5-flash-lite",
+      "gemini-flash-lite-latest",
+    ]);
+  } finally {
+    globalThis.fetch = originalFetch;
+    if (originalApiKey === undefined) {
+      delete process.env.GEMINI_API_KEY;
+    } else {
+      process.env.GEMINI_API_KEY = originalApiKey;
+    }
+  }
+});

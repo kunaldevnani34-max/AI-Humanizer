@@ -140,8 +140,8 @@ async function callGemini(request: GeminiRequest, deadline: number): Promise<str
             response.status === 429 ? 503 : 502
           );
 
-          // Switch immediately to fallback model if this model ID is 404.
-          if (response.status === 404) break;
+          // Use another configured model when this model is unavailable or rate-limited.
+          if (response.status === 404 || response.status === 429) break;
 
           if (!isRetryableStatus(response.status) || attempt === rewriteConfig.retryAttempts - 1) {
             break;
