@@ -4,7 +4,6 @@ import { useAuth } from "../../context/AuthContext";
 import { useTheme } from "../../context/ThemeContext";
 
 interface NavbarProps {
-  apiOnline: boolean | null;
   onOpenAuth: () => void;
   onOpenHistory: () => void;
   onOpenHelp?: () => void;
@@ -17,7 +16,7 @@ const NAV_LINKS = [
   { href: "#faq", label: "FAQ" },
 ];
 
-export function Navbar({ apiOnline, onOpenAuth, onOpenHistory, onOpenHelp }: NavbarProps) {
+export function Navbar({ onOpenAuth, onOpenHistory, onOpenHelp }: NavbarProps) {
   const { user, logout } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const [activeSection, setActiveSection] = useState(NAV_LINKS[0].href);
@@ -83,19 +82,6 @@ export function Navbar({ apiOnline, onOpenAuth, onOpenHistory, onOpenHelp }: Nav
           >
             {theme === "dark" ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
           </button>
-
-          {apiOnline !== null && (
-            <div className="flex items-center gap-2 rounded-full border border-stone-200 bg-stone-50 px-2.5 py-1 text-xs">
-              <span
-                className={`h-2 w-2 rounded-full ${
-                  apiOnline ? "bg-emerald-500" : "bg-rose-500"
-                }`}
-              />
-              <span className="hidden text-zinc-600 sm:inline">
-                {apiOnline ? "API Online" : "API Offline"}
-              </span>
-            </div>
-          )}
 
           {onOpenHelp && (
             <button

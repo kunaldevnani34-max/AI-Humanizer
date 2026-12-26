@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowRight, CheckCircle2, Sparkles, Wand2 } from "lucide-react";
+import { ArrowDown, ArrowRight, CheckCircle2, Wand2 } from "lucide-react";
 import { useState } from "react";
 import type { Tone } from "../../types/humanize";
 
@@ -63,10 +63,6 @@ export function HeroSection({
     >
       <div
         aria-hidden="true"
-        className="bg-editorial-grid pointer-events-none absolute inset-0 opacity-50 [mask-image:radial-gradient(ellipse_at_top,black_35%,transparent_78%)]"
-      />
-      <div
-        aria-hidden="true"
         className="pointer-events-none absolute -top-24 left-1/2 h-80 w-[44rem] -translate-x-1/2 rounded-full bg-indigo-500/10 blur-3xl"
       />
 
@@ -74,17 +70,12 @@ export function HeroSection({
         <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
           {/* Left column: Value proposition & CTAs */}
           <div className="lg:col-span-6">
-            <div className="inline-flex items-center gap-2 rounded-full border border-indigo-200/80 bg-indigo-50/80 px-3.5 py-1 text-xs font-semibold text-indigo-700 shadow-2xs">
-              <Sparkles className="h-3.5 w-3.5" />
-              <span>4-Stage Rewrite Engine • Meaning-Verified</span>
-            </div>
-
             <h1
               id="hero-heading"
-              className="font-display mt-5 text-4xl font-extrabold tracking-tight text-zinc-900 sm:text-5xl lg:text-[3.25rem] lg:leading-[1.08]"
+              className="font-display text-4xl font-extrabold tracking-tight text-zinc-900 sm:text-5xl lg:text-[3.25rem] lg:leading-[1.08]"
             >
               Turn stiff AI drafts into{" "}
-              <span className="font-serif-accent bg-gradient-to-r from-indigo-600 to-violet-600 bg-clip-text font-normal italic text-transparent">
+              <span className="font-serif-accent font-normal italic text-zinc-700">
                 natural human
               </span>{" "}
               writing.
@@ -144,10 +135,7 @@ export function HeroSection({
             <div className="rounded-2xl border border-stone-200/90 bg-white p-4 shadow-xl shadow-stone-900/5 sm:p-5">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-100 pb-3">
                 <div className="flex items-center gap-2">
-                  <span className="h-2.5 w-2.5 rounded-full bg-rose-400" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-amber-400" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
-                  <span className="ml-1 text-xs font-semibold text-zinc-600">
+                  <span className="text-xs font-semibold text-zinc-600">
                     Interactive Example
                   </span>
                 </div>

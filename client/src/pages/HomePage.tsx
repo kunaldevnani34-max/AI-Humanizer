@@ -1,12 +1,11 @@
 import axios from "axios";
 import { AlertCircle } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import { deleteHistoryItem, fetchHistory } from "../api/historyApi";
 import { checkHealth, humanizeText } from "../api/humanizeApi";
 import { AuthModal } from "../components/auth/AuthModal";
 import { ControlsBar } from "../components/editor/ControlsBar";
-import { InputPanel } from "../components/editor/InputPanel";
 import { OutputPanel } from "../components/editor/OutputPanel";
 import { HistoryDrawer } from "../components/history/HistoryDrawer";
 import { HeroSection } from "../components/landing/HeroSection";
@@ -22,6 +21,12 @@ import type {
   Intensity,
   Tone,
 } from "../types/humanize";
+
+const InputPanel = lazy(() =>
+  import("../components/editor/InputPanel").then(({ InputPanel: Editor }) => ({
+    default: Editor,
+  })),
+);
 
 const SAMPLE_AI_TEXT =
   "In today's rapidly evolving digital landscape, leveraging cutting-edge artificial intelligence solutions is paramount for organizations seeking to optimize operational efficiency. Furthermore, it is imperative to note that seamless integration facilitates enhanced productivity across multifaceted workflows.";
@@ -239,13 +244,20 @@ export function HomePage() {
   return (
     <div id="top" className="flex min-h-screen flex-col bg-[#FAFAF8] text-zinc-900">
       <Navbar
-        apiOnline={apiOnline}
         onOpenAuth={() => setAuthModalOpen(true)}
         onOpenHistory={handleOpenHistory}
         onOpenHelp={() => setHelpOpen(true)}
       />
 
       <main className="flex-1">
+        {apiOnline === false && (
+          <div
+            role="status"
+            className="border-b border-amber-200 bg-amber-50/80 px-4 py-2 text-center text-sm text-amber-800"
+          >
+            We can’t reach the service right now. Your text is still here; please try again shortly.
+          </div>
+        )}
         <HeroSection
           onJumpToStudio={scrollToStudio}
           onTrySampleInStudio={handleTrySampleFromHero}
@@ -301,19 +313,35 @@ export function HomePage() {
           )}
 
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-            <InputPanel
-              value={inputText}
-              onChange={setInputText}
-              onClear={() => {
-                setInputText("");
-                setError(null);
-              }}
-              onUseSample={() => {
-                setInputText(SAMPLE_AI_TEXT);
-                setError(null);
-              }}
-              onSubmitShortcut={handleHumanize}
-            />
+            <Suspense
+              fallback={
+                <div
+                  aria-label="Loading text editor"
+                  className="min-h-[380px] rounded-2xl border border-stone-200 bg-white p-5 shadow-xs lg:min-h-[460px]"
+                >
+                  <div className="mb-5 h-4 w-28 animate-pulse rounded bg-stone-200" />
+                  <div className="space-y-3">
+                    <div className="h-4 w-full animate-pulse rounded bg-stone-100" />
+                    <div className="h-4 w-11/12 animate-pulse rounded bg-stone-100" />
+                    <div className="h-4 w-9/12 animate-pulse rounded bg-stone-100" />
+                  </div>
+                </div>
+              }
+            >
+              <InputPanel
+                value={inputText}
+                onChange={setInputText}
+                onClear={() => {
+                  setInputText("");
+                  setError(null);
+                }}
+                onUseSample={() => {
+                  setInputText(SAMPLE_AI_TEXT);
+                  setError(null);
+                }}
+                onSubmitShortcut={handleHumanize}
+              />
+            </Suspense>
 
             <OutputPanel
               originalText={inputText}
