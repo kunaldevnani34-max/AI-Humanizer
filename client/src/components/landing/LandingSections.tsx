@@ -34,7 +34,7 @@ const PIPELINE_STEPS = [
     description:
       "Rewrites from the reorganized outline in your chosen tone using high-diversity sampling, human cadence samples, and a strict banned-cliché list.",
     icon: Feather,
-    accent: "bg-violet-50 text-violet-600 border-violet-100",
+    accent: "bg-indigo-50 text-indigo-600 border-indigo-100",
   },
   {
     step: "03",
@@ -342,7 +342,7 @@ export function LandingSections({ onJumpToStudio }: LandingSectionsProps) {
           </div>
 
           {/* Bottom CTA */}
-          <div className="mt-14 rounded-2xl border border-indigo-200/80 bg-gradient-to-br from-indigo-600 to-violet-700 p-8 text-center text-white shadow-lg shadow-indigo-600/15 sm:p-10">
+          <div className="mt-14 rounded-2xl border border-indigo-200/80 bg-indigo-600 p-8 text-center text-white shadow-lg shadow-indigo-600/15 sm:p-10">
             <h3 className="font-display text-2xl font-bold sm:text-3xl">
               Ready to clean up your next draft?
             </h3>

@@ -46,7 +46,7 @@ export function Navbar({ onOpenAuth, onOpenHistory, onOpenHelp }: NavbarProps) {
     <header className="sticky top-0 z-30 border-b border-stone-200/80 bg-white/85 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <a href="#top" className="flex items-center gap-3 focus-visible:outline-indigo-600">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 shadow-sm">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 shadow-sm">
             <Feather className="h-5 w-5 text-white" />
           </div>
           <span className="font-display text-lg font-bold tracking-tight text-zinc-900">
