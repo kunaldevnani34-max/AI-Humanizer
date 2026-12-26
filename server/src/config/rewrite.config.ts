@@ -3,16 +3,13 @@ const numberSetting = (name: string, fallback: number, min: number, max: number)
   return Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
 };
 
+const defaultModel = process.env.GEMINI_MODEL?.trim() || "gemini-3.5-flash-lite";
+
 export const rewriteConfig = {
   models: {
-    restructure:
-      process.env.GEMINI_RESTRUCTURE_MODEL?.trim() || "gemini-3.5-flash-lite",
-    voice:
-      process.env.GEMINI_VOICE_MODEL?.trim() || "gemini-3-flash-preview",
-    meaning:
-      process.env.GEMINI_MEANING_MODEL?.trim() ||
-      process.env.GEMINI_MODEL?.trim() ||
-      "gemini-3.5-flash-lite",
+    restructure: process.env.GEMINI_RESTRUCTURE_MODEL?.trim() || defaultModel,
+    voice: process.env.GEMINI_VOICE_MODEL?.trim() || defaultModel,
+    meaning: process.env.GEMINI_MEANING_MODEL?.trim() || defaultModel,
   },
   fallbackModels: {
     restructure: ["gemini-3.5-flash-lite", "gemini-flash-lite-latest"],

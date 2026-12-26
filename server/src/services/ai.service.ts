@@ -87,6 +87,10 @@ function uniqueModels(primary: string, fallbacks: readonly string[]): string[] {
   return Array.from(new Set([primary, ...fallbacks].map((m) => m.trim()).filter(Boolean)));
 }
 
+function escapePromptData(text: string): string {
+  return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
 async function callGemini(request: GeminiRequest, deadline: number): Promise<string> {
   let lastError: AiServiceError | null = null;
 
@@ -113,7 +117,7 @@ async function callGemini(request: GeminiRequest, deadline: number): Promise<str
               topP: request.topP,
               topK: request.topK,
               maxOutputTokens: request.maxOutputTokens,
-              ...(model.includes("gemini-3-flash") && !model.includes("lite")
+              ...(model.startsWith("gemini-3")
                 ? { thinkingConfig: { thinkingBudget: 0 } }
                 : {}),
             },
@@ -203,7 +207,7 @@ function buildRestructureRequest(text: string, intensity: Intensity, apiKey: str
     ].join("\n"),
     userPrompt:
       "Reorganize the ideas in this source while preserving every concrete detail:\n\n<source_text>\n" +
-      text +
+      escapePromptData(text) +
       "\n</source_text>",
   };
 }
@@ -254,9 +258,9 @@ function buildVoiceRequest(
     ].join("\n"),
     userPrompt:
       "Original source:\n<source_text>\n" +
-      text +
+      escapePromptData(text) +
       "\n</source_text>\n\nReorganized draft:\n<reorganized_text>\n" +
-      reorganizedText +
+      escapePromptData(reorganizedText) +
       "\n</reorganized_text>" +
       issueNotes,
   };
@@ -318,9 +322,9 @@ function buildMeaningRequest(
     ].join("\n"),
     userPrompt:
       "SOURCE:\n<source_text>\n" +
-      sourceText +
+      escapePromptData(sourceText) +
       "\n</source_text>\n\nREWRITE:\n<rewrite>\n" +
-      candidate +
+      escapePromptData(candidate) +
       "\n</rewrite>",
   };
 }
@@ -343,8 +347,8 @@ export const humanizeWithGemini = async (params: {
   );
 
   let issues: string[] = [];
-  let bestFallbackCandidate: string | null = null;
-  let bestFallbackScore = Infinity;
+  let bestVerifiedCandidate: string | null = null;
+  let bestVerifiedScore = Infinity;
 
   for (let attempt = 0; attempt <= rewriteConfig.maxVoiceRetries; attempt++) {
     let candidate = "";
@@ -367,20 +371,19 @@ export const humanizeWithGemini = async (params: {
         seed: params.seed,
       });
     } catch (error) {
-      if (bestFallbackCandidate) return bestFallbackCandidate;
+      if (bestVerifiedCandidate) return bestVerifiedCandidate;
       throw error;
     }
 
     const signalReport = analyzeAiSignals(candidate, params.tone, params.text);
 
-    if (signalReport.riskScore < bestFallbackScore) {
-      bestFallbackScore = signalReport.riskScore;
-      bestFallbackCandidate = candidate;
-    }
-
     // If deadline is tight, return the best post-processed draft without risking a 504 timeout
     if (deadline - Date.now() < 4_500) {
-      return bestFallbackCandidate ?? candidate;
+      if (bestVerifiedCandidate) return bestVerifiedCandidate;
+      throw new AiServiceError(
+        "The rewrite could not be verified before the request timed out.",
+        504
+      );
     }
 
     // Step 4: Meaning preservation check
@@ -392,7 +395,16 @@ export const humanizeWithGemini = async (params: {
       );
       meaningCheck = parseMeaningCheck(rawCheck);
     } catch {
-      return bestFallbackCandidate ?? candidate;
+      if (bestVerifiedCandidate) return bestVerifiedCandidate;
+      throw new AiServiceError(
+        "Gemini could not verify that the rewrite preserves all source details.",
+        502
+      );
+    }
+
+    if (meaningCheck.preserved && signalReport.riskScore < bestVerifiedScore) {
+      bestVerifiedScore = signalReport.riskScore;
+      bestVerifiedCandidate = candidate;
     }
 
     const hasRemainingDetectorRisk =
@@ -419,8 +431,8 @@ export const humanizeWithGemini = async (params: {
     }
   }
 
-  if (bestFallbackCandidate && issues.length === 0) {
-    return bestFallbackCandidate;
+  if (bestVerifiedCandidate) {
+    return bestVerifiedCandidate;
   }
 
   throw new AiServiceError(

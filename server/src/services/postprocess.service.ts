@@ -113,22 +113,22 @@ function createRng(seed?: number): () => number {
 }
 
 export function splitSentences(text: string): string[] {
-  const normalized = text
+  return text
     .replace(/\r\n/g, "\n")
-    .replace(/\n+/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
+    .split("\n")
+    .flatMap((line) => {
+      const normalized = line.replace(/[ \t]+/g, " ").trim();
+      if (!normalized) return [];
 
-  if (!normalized) return [];
+      const protectedText = normalized
+        .replace(/\b(Mr|Mrs|Ms|Dr|Prof|Sr|Jr|vs|etc|e\.g|i\.e|U\.S|U\.K|a\.m|p\.m)\./gi, "$1<DOT>")
+        .replace(/(\d)\.(\d)/g, "$1<DOT>$2");
 
-  const protectedText = normalized
-    .replace(/\b(Mr|Mrs|Ms|Dr|Prof|Sr|Jr|vs|etc|e\.g|i\.e|U\.S|U\.K|a\.m|p\.m)\./gi, "$1<DOT>")
-    .replace(/(\d)\.(\d)/g, "$1<DOT>$2");
-
-  return protectedText
-    .split(/(?<=[.!?])\s+(?=[A-Z0-9"“‘'(])/)
-    .map((s) => s.replace(/<DOT>/g, ".").trim())
-    .filter(Boolean);
+      return protectedText
+        .split(/(?<=[.!?])\s+(?=[A-Z0-9"“‘'(])/)
+        .map((sentence) => sentence.replace(/<DOT>/g, ".").trim())
+        .filter(Boolean);
+    });
 }
 
 function getWordTokens(text: string): string[] {
@@ -455,12 +455,14 @@ const CONNECTOR_SWAPS: Array<{
 ];
 
 function varySentenceBurstiness(text: string, rng: () => number): string {
-  const paragraphs = text.split(/\n\s*\n/).filter((p) => p.trim());
+  const paragraphs = text.split(/\n\s*\n/);
   if (!paragraphs.length) return text;
 
   const adjustedParagraphs = paragraphs.map((paragraph) => {
+    if (!paragraph.trim() || paragraph.includes("\n")) return paragraph;
+
     const sentences = splitSentences(paragraph);
-    if (sentences.length < 3) return paragraph;
+    if (sentences.length < 5) return paragraph;
 
     const lengths = sentences.map((s) => s.split(/\s+/).filter(Boolean).length);
     const mean = lengths.reduce((a, b) => a + b, 0) / lengths.length;
@@ -471,53 +473,18 @@ function varySentenceBurstiness(text: string, rng: () => number): string {
 
     if (cv >= 0.34) return paragraph;
 
-    // Pick one long sentence (>18 words) with a clean ", and " / ", but " / "; " boundary to split
-    const nextSentences = [...sentences];
-    const longIdx = nextSentences.findIndex(
-      (s) => s.split(/\s+/).length >= 19 && /,\s+(?:and|but)\s+[a-z]|;\s+[a-z]/i.test(s)
+    const splitPoint = Math.max(
+      2,
+      Math.min(
+        sentences.length - 2,
+        Math.floor(sentences.length * (0.35 + rng() * 0.25))
+      )
     );
-    if (longIdx !== -1) {
-      const candidate = nextSentences[longIdx];
-      const match = candidate.match(/^(.{25,}?)(?:,\s+(and|but)\s+|;\s+)([a-z].+)$/i);
-      if (match) {
-        const firstPart = match[1].trim().replace(/[,;]$/, "") + ".";
-        const conj = match[2] ? `${match[2][0].toUpperCase()}${match[2].slice(1).toLowerCase()} ` : "";
-        const rest = match[3].trim();
-        const secondPart = conj
-          ? `${conj}${rest}`
-          : `${rest[0].toUpperCase()}${rest.slice(1)}`;
-        nextSentences.splice(longIdx, 1, firstPart, secondPart);
-        return nextSentences.join(" ");
-      }
-    }
-
-    // Or merge two adjacent short sentences if all are uniform and short/medium
-    if (nextSentences.length >= 4) {
-      const idx = Math.floor(rng() * (nextSentences.length - 1));
-      const a = nextSentences[idx];
-      const b = nextSentences[idx + 1];
-      if (a.split(/\s+/).length <= 12 && b.split(/\s+/).length <= 12 && !/[?!]$/.test(a)) {
-        const merged = `${a.replace(/\.$/, "")}, and ${b[0].toLowerCase()}${b.slice(1)}`;
-        nextSentences.splice(idx, 2, merged);
-        return nextSentences.join(" ");
-      }
-    }
-
-    return paragraph;
+    return [
+      sentences.slice(0, splitPoint).join(" "),
+      sentences.slice(splitPoint).join(" "),
+    ].join("\n\n");
   });
-
-  // Ensure uneven paragraph sizes if there is one long uniform wall of >= 5 sentences
-  if (adjustedParagraphs.length === 1) {
-    const sentences = splitSentences(adjustedParagraphs[0]);
-    if (sentences.length >= 5) {
-      const splitPoint = Math.max(2, Math.min(sentences.length - 2, Math.floor(sentences.length * (0.35 + rng() * 0.25))));
-      return [
-        sentences.slice(0, splitPoint).join(" "),
-        sentences.slice(splitPoint).join(" "),
-      ].join("\n\n");
-    }
-  }
-
   return adjustedParagraphs.join("\n\n");
 }
 
